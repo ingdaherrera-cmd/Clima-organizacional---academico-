@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clima Organizacional — OCQ Litwin & Stringer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --azul:#2563EB;--azul2:#1D4ED8;--azul-c:#EFF6FF;--azul-m:#BFDBFE;
+  --bg:#F1F5F9;--card:#FFFFFF;--borde:#E2E8F0;--borde2:#CBD5E1;
+  --texto:#1E293B;--muted:#64748B;--radius:12px;
+  --c1:#15803D;--c1b:#DCFCE7;--c1t:#14532D;
+  --c2:#65A30D;--c2b:#F7FEE7;--c2t:#365314;
+  --c3:#D97706;--c3b:#FEF9C3;--c3t:#713F12;
+  --c4:#EA580C;--c4b:#FFF7ED;--c4t:#7C2D12;
+  --c5:#DC2626;--c5b:#FEF2F2;--c5t:#7F1D1D;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--texto);min-height:100vh;padding:24px 16px 60px}
+.shell{max-width:700px;margin:0 auto}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1E40AF 0%,#2563EB 100%);border-radius:16px;padding:28px;margin-bottom:22px;color:#fff}
+.hdr-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;margin-bottom:10px}
+.hdr h1{font-size:21px;font-weight:700;margin-bottom:6px}
+.hdr p{font-size:13px;opacity:.85;line-height:1.6}
+.hdr-chips{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+.chip{font-size:12px;opacity:.8;display:flex;align-items:center;gap:5px}
+
+/* PROGRESO */
+.prog-wrap{margin-bottom:18px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.prog-bg{background:var(--borde);border-radius:99px;height:7px}
+.prog-fill{background:var(--azul);border-radius:99px;height:7px;width:0%;transition:width .35s ease}
+
+/* LEYENDA */
+.leyenda{background:var(--azul-c);border-radius:10px;padding:11px 15px;margin-bottom:18px;font-size:12px;color:#1D4ED8;line-height:1.7}
+.leyenda strong{font-weight:700}
+
+/* DIMENSIÓN */
+.dim-block{margin-bottom:18px}
+.dim-hdr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.dim-pill{font-size:11px;font-weight:700;background:var(--azul-c);color:var(--azul);border-radius:6px;padding:3px 9px;flex-shrink:0}
+.dim-info .dim-n{font-size:14px;font-weight:700}
+.dim-info .dim-d{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* PREGUNTA */
+.preg{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:16px 16px 12px;margin-bottom:8px}
+.preg-num{font-size:10px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.preg-txt{font-size:13px;line-height:1.6;margin-bottom:12px}
+.escala{display:flex;gap:5px}
+.escala label{flex:1;cursor:pointer}
+.escala input[type=radio]{display:none}
+.ebtn{
+  display:block;text-align:center;padding:9px 2px;
+  border:1.5px solid var(--borde2);border-radius:8px;
+  font-size:14px;font-weight:600;color:var(--muted);
+  background:var(--bg);transition:all .15s;user-select:none
+}
+.escala label:has(input:checked) .ebtn{background:var(--azul);border-color:var(--azul);color:#fff}
+.escala label:hover .ebtn{border-color:var(--azul);color:var(--azul)}
+.elbl{display:block;font-size:10px;color:var(--muted);text-align:center;margin-top:3px;line-height:1.3}
+
+/* BOTÓN */
+.btn-main{width:100%;background:var(--azul);color:#fff;border:none;border-radius:var(--radius);padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:20px;transition:background .2s}
+.btn-main:hover{background:var(--azul2)}
+.btn-sec{width:100%;background:var(--card);color:var(--texto);border:1.5px solid var(--borde);border-radius:var(--radius);padding:14px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;transition:border-color .2s}
+.btn-sec:hover{border-color:var(--azul);color:var(--azul)}
+.aviso{display:none;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:12px;text-align:center}
+
+/* ====== RESULTADOS ====== */
+#sec-res{display:none}
+
+.res-hdr{background:linear-gradient(135deg,#15803D 0%,#16A34A 100%);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px;text-align:center}
+.res-hdr h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.res-hdr p{font-size:13px;opacity:.85}
+
+/* PUNTAJE GLOBAL */
+.global-card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radius);padding:22px 20px;margin-bottom:20px;display:flex;align-items:center;gap:20px}
+.global-donut-wrap{flex-shrink:0}
+.global-info{flex:1}
+.global-num{font-size:42px;font-weight:800;line-height:1}
+.global-de{font-size:14px;color:var(--muted)}
+.global-nivel{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:20px;font-size:13px;font-weight:700}
+
+/* BAREMO TABLA */
+.baremo-card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radius);padding:18px;margin-bottom:20px}
+.baremo-titulo{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--texto)}
+.baremo-tabla{width:100%;border-collapse:collapse;font-size:12px}
+.baremo-tabla th{background:var(--bg);padding:7px 10px;text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--borde)}
+.baremo-tabla td{padding:7px 10px;border-bottom:1px solid var(--borde)}
+.baremo-tabla tr:last-child td{border-bottom:none}
+.nivel-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* RADAR / DIMENSIONES */
+.dims-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:520px){.dims-grid{grid-template-columns:1fr}}
+.dim-card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radius);padding:14px 16px}
+.dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.dc-name{font-size:13px;font-weight:700}
+.dc-score{font-size:20px;font-weight:800}
+.dc-barra-bg{background:var(--borde);border-radius:99px;height:10px;margin-bottom:6px}
+.dc-barra-fill{height:10px;border-radius:99px;transition:width .7s ease}
+.dc-nivel{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;display:inline-block}
+.dc-desc{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* ANÁLISIS LOCAL */
+.analisis-card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.analisis-tit{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.local-badge{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#F0FDF4;color:#15803D;padding:2px 8px;border-radius:20px}
+.seccion-ana{margin-bottom:14px}
+.seccion-ana h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.seccion-ana p{font-size:13px;line-height:1.7;color:var(--texto)}
+.tag-lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+
+/* GRÁFICA SPIDER SVG */
+.radar-card{background:var(--card);border:1px solid var(--borde);border-radius:var(--radius);padding:18px;margin-bottom:20px;text-align:center}
+.radar-tit{font-size:13px;font-weight:700;margin-bottom:12px;text-align:left}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ===== ENCUESTA ===== -->
+<div id="sec-enc">
+  <div class="hdr">
+    <div class="hdr-badge">Ejercicio académico</div>
+    <h1>Clima Organizacional — OCQ</h1>
+    <p>Instrumento basado en el modelo de Litwin &amp; Stringer (1968). Sus respuestas son anónimas y utilizadas únicamente con fines de aprendizaje.</p>
+    <div class="hdr-chips">
+      <span class="chip">⏱ ~5 minutos</span>
+      <span class="chip">📋 27 preguntas · 9 dimensiones</span>
+      <span class="chip">🔒 Sin datos enviados a ningún servidor</span>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-top"><span>Progreso</span><span id="ptxt">0 / 27 respondidas</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+
+  <div class="leyenda">
+    <strong>Escala:</strong>&nbsp;
+    1 = Muy en desacuerdo &nbsp;·&nbsp; 2 = En desacuerdo &nbsp;·&nbsp; 3 = Neutral &nbsp;·&nbsp; 4 = De acuerdo &nbsp;·&nbsp; 5 = Muy de acuerdo
+  </div>
+
+  <form id="forma"></form>
+  <div class="aviso" id="aviso">⚠ Por favor responde todas las preguntas antes de continuar.</div>
+  <button class="btn-main" onclick="procesar()">Ver mis resultados →</button>
+</div>
+
+<!-- ===== RESULTADOS ===== -->
+<div id="sec-res">
+  <div class="res-hdr">
+    <h2>✓ Encuesta completada</h2>
+    <p>Tu perfil de clima organizacional según el modelo OCQ de Litwin &amp; Stringer</p>
+  </div>
+
+  <!-- Puntaje global -->
+  <div class="global-card">
+    <div class="global-donut-wrap">
+      <svg id="svg-donut" width="90" height="90" viewBox="0 0 90 90"></svg>
+    </div>
+    <div class="global-info">
+      <div class="global-num" id="g-num">—</div>
+      <div class="global-de">promedio global / 5.00</div>
+      <div class="global-nivel" id="g-nivel"></div>
+    </div>
+  </div>
+
+  <!-- Baremo de referencia -->
+  <div class="baremo-card">
+    <div class="baremo-titulo">📊 Baremo de interpretación (escala 1–5)</div>
+    <table class="baremo-tabla">
+      <thead>
+        <tr><th>Rango</th><th>Nivel de clima</th><th>Interpretación</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>4.5 – 5.0</td><td><span class="nivel-badge" style="background:#DCFCE7;color:#14532D">Muy favorable ●●●●●</span></td><td>Clima organizacional óptimo</td></tr>
+        <tr><td>3.5 – 4.4</td><td><span class="nivel-badge" style="background:#F7FEE7;color:#365314">Favorable ●●●●○</span></td><td>Condiciones laborales positivas</td></tr>
+        <tr><td>2.6 – 3.4</td><td><span class="nivel-badge" style="background:#FEF9C3;color:#713F12">Moderado ●●●○○</span></td><td>Aspectos a mejorar identificados</td></tr>
+        <tr><td>1.6 – 2.5</td><td><span class="nivel-badge" style="background:#FFF7ED;color:#7C2D12">Desfavorable ●●○○○</span></td><td>Intervención recomendada</td></tr>
+        <tr><td>1.0 – 1.5</td><td><span class="nivel-badge" style="background:#FEF2F2;color:#7F1D1D">Muy desfavorable ●○○○○</span></td><td>Intervención urgente necesaria</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Gráfica araña -->
+  <div class="radar-card">
+    <div class="radar-tit">Perfil por dimensión</div>
+    <svg id="svg-radar" width="320" height="300" viewBox="0 0 320 300" style="display:block;margin:0 auto"></svg>
+  </div>
+
+  <!-- Cards por dimensión -->
+  <div class="dims-grid" id="dims-grid"></div>
+
+  <!-- Análisis local -->
+  <div class="analisis-card">
+    <div class="analisis-tit">Análisis diagnóstico <span class="local-badge">LOCAL</span></div>
+    <div id="analisis-local"></div>
+  </div>
+
+  <button class="btn-sec" onclick="reiniciar()">↺ Responder de nuevo</button>
+</div>
+
+<footer style="text-align:center;margin-top:32px;padding:20px 0 8px">
+  <a href="https://psikolabs.com" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="22" height="22" rx="6" fill="#2563EB"/>
+      <circle cx="11" cy="9" r="3.5" stroke="white" stroke-width="1.6"/>
+      <path d="M5 18c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span style="font-size:13px;font-weight:700;color:#2563EB;letter-spacing:.01em">PsikoLabs</span>
+  </a>
+  <div style="font-size:11px;color:#94A3B8;margin-top:5px">
+    Herramienta construida por <a href="https://psikolabs.com" target="_blank" style="color:#2563EB;text-decoration:none;font-weight:600">psikolabs.com</a> · Uso académico y educativo
+  </div>
+</footer>
+
+</div><!-- .shell -->
+
+<script>
+const DIMS=[
+  {id:"estructura",n:"Estructura",d:"Claridad de reglas, roles y procedimientos",
+   qs:["En esta organización las reglas y procedimientos están claramente definidos.",
+       "Sé exactamente cuáles son mis responsabilidades y lo que se espera de mí.",
+       "Existe demasiada burocracia que dificulta hacer bien el trabajo."]},
+  {id:"responsabilidad",n:"Responsabilidad",d:"Autonomía y toma de decisiones propia",
+   qs:["En esta organización se alienta a las personas a tomar sus propias decisiones.",
+       "Puedo resolver problemas sin consultar a mi jefe en cada paso.",
+       "Se valora la iniciativa propia y no se espera que todo venga de arriba."]},
+  {id:"recompensa",n:"Recompensa",d:"Equidad en reconocimientos y compensaciones",
+   qs:["El buen desempeño es reconocido y recompensado justamente.",
+       "Las personas que trabajan bien reciben los beneficios que merecen.",
+       "Aquí se destaca más el trabajo bien hecho que los errores."]},
+  {id:"desafio",n:"Desafío",d:"Nivel de reto y estimulación del trabajo",
+   qs:["Mi trabajo me plantea retos que me permiten crecer profesionalmente.",
+       "La organización alienta a tomar riesgos calculados para innovar.",
+       "Siento que mi trabajo es estimulante y no rutinario."]},
+  {id:"relaciones",n:"Relaciones",d:"Calidad del ambiente social y trato entre colegas",
+   qs:["El ambiente de trabajo entre compañeros es agradable y cordial.",
+       "Las relaciones entre colegas se basan en el respeto mutuo.",
+       "Me siento cómodo/a interactuando con las personas de mi equipo."]},
+  {id:"cooperacion",n:"Cooperación",d:"Trabajo en equipo y apoyo entre áreas",
+   qs:["Los distintos equipos y áreas colaboran entre sí cuando es necesario.",
+       "Cuando necesito ayuda, mis compañeros están dispuestos a apoyarme.",
+       "Existe un espíritu de trabajo en equipo genuino en esta organización."]},
+  {id:"estandares",n:"Estándares",d:"Importancia otorgada al rendimiento y la calidad",
+   qs:["En esta organización se exige un alto nivel de desempeño y calidad.",
+       "Los objetivos y metas establecidos son claros y alcanzables.",
+       "Se hace seguimiento real al cumplimiento de los estándares de trabajo."]},
+  {id:"conflicto",n:"Conflicto",d:"Apertura para expresar diferencias y resolverlas",
+   qs:["Las diferencias de opinión se discuten de manera abierta y constructiva.",
+       "Los problemas se abordan directamente en lugar de ignorarlos.",
+       "Se puede expresar desacuerdo sin temor a represalias."]},
+  {id:"identidad",n:"Identidad",d:"Sentido de pertenencia y orgullo organizacional",
+   qs:["Me siento orgulloso/a de pertenecer a esta organización.",
+       "Los valores de la organización coinciden con los míos.",
+       "Siento que soy una parte importante del éxito de esta organización."]}
+];
+
+let total=0,resp=0;
+
+function nivel(v){
+  if(v>=4.5)return{txt:"Muy favorable",bg:"#DCFCE7",c:"#14532D",bc:"#15803D"};
+  if(v>=3.5)return{txt:"Favorable",bg:"#F7FEE7",c:"#365314",bc:"#65A30D"};
+  if(v>=2.6)return{txt:"Moderado",bg:"#FEF9C3",c:"#713F12",bc:"#D97706"};
+  if(v>=1.6)return{txt:"Desfavorable",bg:"#FFF7ED",c:"#7C2D12",bc:"#EA580C"};
+  return{txt:"Muy desfavorable",bg:"#FEF2F2",c:"#7F1D1D",bc:"#DC2626"};
+}
+
+function buildForm(){
+  const f=document.getElementById('forma');
+  let n=1;
+  DIMS.forEach((dim,di)=>{
+    const s=document.createElement('div');
+    s.className='dim-block';
+    s.innerHTML=`<div class="dim-hdr"><div class="dim-pill">${di+1}/9</div><div class="dim-info"><div class="dim-n">${dim.n}</div><div class="dim-d">${dim.d}</div></div></div>`;
+    dim.qs.forEach(q=>{
+      const d=document.createElement('div');
+      d.className='preg';
+      d.innerHTML=`<div class="preg-num">Pregunta ${n}</div>
+        <div class="preg-txt">${q}</div>
+        <div class="escala">
+          ${[1,2,3,4,5].map(v=>`
+            <label>
+              <input type="radio" name="q${n}" value="${v}" onchange="updProg()">
+              <span class="ebtn">${v}</span>
+              <span class="elbl">${v===1?'Muy en\ndesacuerdo':v===5?'Muy de\nacuerdo':''}</span>
+            </label>`).join('')}
+        </div>`;
+      s.appendChild(d);
+      n++;total++;
+    });
+    f.appendChild(s);
+  });
+}
+
+function updProg(){
+  let c=0;
+  for(let i=1;i<=total;i++) if(document.querySelector(`input[name="q${i}"]:checked`)) c++;
+  resp=c;
+  const p=Math.round(c/total*100);
+  document.getElementById('pfill').style.width=p+'%';
+  document.getElementById('ptxt').textContent=`${c} / ${total} respondidas`;
+}
+
+function procesar(){
+  if(resp<total){
+    const a=document.getElementById('aviso');
+    a.style.display='block';
+    a.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  document.getElementById('aviso').style.display='none';
+  let n=1;
+  const res=DIMS.map(dim=>{
+    let s=0;
+    dim.qs.forEach(()=>{s+=parseInt(document.querySelector(`input[name="q${n}"]:checked`).value);n++;});
+    return{...dim,prom:s/dim.qs.length};
+  });
+  mostrarRes(res);
+}
+
+function mostrarRes(res){
+  document.getElementById('sec-enc').style.display='none';
+  document.getElementById('sec-res').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const vals=res.map(r=>r.prom);
+  const g=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const nv=nivel(g);
+
+  // donut
+  const pct=((g-1)/4);
+  const r=36,cx=45,cy=45,circ=2*Math.PI*r;
+  const dash=pct*circ;
+  document.getElementById('svg-donut').innerHTML=`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="10"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${nv.bc}" stroke-width="10"
+      stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ/4}" stroke-linecap="round"/>`;
+
+  document.getElementById('g-num').textContent=g.toFixed(2);
+  document.getElementById('g-num').style.color=nv.bc;
+  const gn=document.getElementById('g-nivel');
+  gn.textContent=nv.txt;gn.style.background=nv.bg;gn.style.color=nv.c;
+
+  // radar
+  buildRadar(res);
+
+  // cards
+  const grid=document.getElementById('dims-grid');
+  grid.innerHTML='';
+  res.forEach(r=>{
+    const nv2=nivel(r.prom);
+    const pct2=((r.prom-1)/4)*100;
+    grid.innerHTML+=`
+      <div class="dim-card" style="border-top:4px solid ${nv2.bc}">
+        <div class="dc-top">
+          <div class="dc-name">${r.n}</div>
+          <div class="dc-score" style="color:${nv2.bc}">${r.prom.toFixed(2)}</div>
+        </div>
+        <div class="dc-barra-bg">
+          <div class="dc-barra-fill" style="width:${pct2}%;background:${nv2.bc}"></div>
+        </div>
+        <div style="margin-top:6px">
+          <span class="dc-nivel" style="background:${nv2.bg};color:${nv2.c}">${nv2.txt}</span>
+        </div>
+        <div class="dc-desc">${r.d}</div>
+      </div>`;
+  });
+
+  // análisis local
+  buildAnalisis(res,g);
+}
+
+function buildRadar(res){
+  const svg=document.getElementById('svg-radar');
+  const W=320,H=300,cx=160,cy=155,maxR=110;
+  const N=res.length;
+  const ang=i=>(Math.PI*2*i/N)-Math.PI/2;
+
+  let html='';
+
+  // grillas
+  [1,2,3,4,5].forEach(step=>{
+    const rr=maxR*((step-1)/4);
+    const pts=Array.from({length:N},(_,i)=>{
+      const a=ang(i);
+      return`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+    }).join(' ');
+    html+=`<polygon points="${pts}" fill="none" stroke="#E2E8F0" stroke-width="1"/>`;
+    html+=`<text x="${cx+rr*Math.cos(ang(0))-4}" y="${cy+rr*Math.sin(ang(0))-4}" font-size="9" fill="#94A3B8">${step}</text>`;
+  });
+
+  // ejes
+  Array.from({length:N},(_,i)=>{
+    const a=ang(i),ex=cx+maxR*Math.cos(a),ey=cy+maxR*Math.sin(a);
+    html+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#E2E8F0" stroke-width="1"/>`;
+  });
+
+  // etiquetas
+  res.forEach((r,i)=>{
+    const a=ang(i);
+    const lx=cx+(maxR+18)*Math.cos(a);
+    const ly=cy+(maxR+18)*Math.sin(a);
+    const anchor=Math.cos(a)<-0.3?'end':Math.cos(a)>0.3?'start':'middle';
+    const short=r.n.length>10?r.n.slice(0,9)+'…':r.n;
+    html+=`<text x="${lx}" y="${ly+4}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#475569">${short}</text>`;
+  });
+
+  // área datos
+  const dataPts=res.map((r,i)=>{
+    const rr=maxR*((r.prom-1)/4);
+    const a=ang(i);
+    return`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+  }).join(' ');
+  html+=`<polygon points="${dataPts}" fill="rgba(37,99,235,.15)" stroke="#2563EB" stroke-width="2"/>`;
+  res.forEach((r,i)=>{
+    const rr=maxR*((r.prom-1)/4);
+    const a=ang(i);
+    const nv2=nivel(r.prom);
+    html+=`<circle cx="${cx+rr*Math.cos(a)}" cy="${cy+rr*Math.sin(a)}" r="5" fill="${nv2.bc}" stroke="#fff" stroke-width="2"/>`;
+  });
+
+  svg.innerHTML=html;
+}
+
+function buildAnalisis(res,g){
+  const sorted=[...res].sort((a,b)=>b.prom-a.prom);
+  const top2=sorted.slice(0,2);
+  const bot2=sorted.slice(-2).reverse();
+  const nv=nivel(g);
+
+  const interpretacion={
+    estructura:"Una estructura clara facilita la coordinación y reduce la ambigüedad de roles.",
+    responsabilidad:"Un alto nivel de responsabilidad indica autonomía y confianza en los colaboradores.",
+    recompensa:"La percepción de recompensa justa está directamente ligada a la motivación y retención del talento.",
+    desafio:"El desafío percibido impulsa el aprendizaje continuo y la innovación.",
+    relaciones:"Relaciones interpersonales sanas son la base de un ambiente laboral positivo.",
+    cooperacion:"La cooperación entre áreas reduce silos y mejora la eficiencia organizacional.",
+    estandares:"Estándares claros generan claridad de expectativas y orientación al logro.",
+    conflicto:"La apertura al conflicto constructivo previene problemas ocultos y mejora la comunicación.",
+    identidad:"Un alto sentido de identidad fortalece el compromiso y la lealtad organizacional."
+  };
+
+  const recomendacion={
+    estructura:"Revisar manuales de funciones y socializar claramente los procedimientos internos.",
+    responsabilidad:"Implementar esquemas de delegación y espacios de toma de decisión autónoma.",
+    recompensa:"Diseñar un sistema de reconocimiento formal e informal alineado al desempeño.",
+    desafio:"Crear proyectos retadores y rutas de desarrollo profesional para los colaboradores.",
+    relaciones:"Desarrollar actividades de integración y fortalecer la cultura del respeto mutuo.",
+    cooperacion:"Establecer metas compartidas entre áreas y mecanismos de colaboración formal.",
+    estandares:"Definir indicadores de desempeño claros, medibles y comunicados a todos los niveles.",
+    conflicto:"Capacitar en comunicación asertiva y establecer canales seguros para expresar discrepancias.",
+    identidad:"Fortalecer la comunicación de la misión, visión y valores; involucrar a los colaboradores en decisiones estratégicas."
+  };
+
+  let html=`
+    <div class="seccion-ana">
+      <h4>Diagnóstico general</h4>
+      <p>El clima organizacional evaluado obtiene un promedio global de <strong>${g.toFixed(2)}/5.00</strong>, 
+      lo que lo ubica en el nivel <strong>${nv.txt.toLowerCase()}</strong>. 
+      ${g>=3.5
+        ? 'Esto refleja condiciones laborales que favorecen el desempeño y el bienestar de los colaboradores, con áreas específicas que pueden seguir fortaleciéndose.'
+        : g>=2.6
+          ? 'Existen condiciones que requieren atención. Si bien hay aspectos positivos, algunas dimensiones representan oportunidades de mejora relevantes.'
+          : 'El clima presenta condiciones desfavorables que pueden afectar el desempeño, la motivación y la retención del talento. Se recomienda una intervención planificada.'
+      }</p>
+    </div>
+    <div class="seccion-ana">
+      <h4>✅ Fortalezas identificadas</h4>
+      <div class="tag-lista">
+        ${top2.map(r=>`<span class="tag" style="background:${nivel(r.prom).bg};color:${nivel(r.prom).c}">${r.n} (${r.prom.toFixed(2)})</span>`).join('')}
+      </div>
+      <p style="margin-top:8px">${top2.map(r=>`<strong>${r.n}</strong>: ${interpretacion[r.id]}`).join(' ')}</p>
+    </div>
+    <div class="seccion-ana">
+      <h4>⚠ Áreas de mejora prioritarias</h4>
+      <div class="tag-lista">
+        ${bot2.map(r=>`<span class="tag" style="background:${nivel(r.prom).bg};color:${nivel(r.prom).c}">${r.n} (${r.prom.toFixed(2)})</span>`).join('')}
+      </div>
+      <p style="margin-top:8px">${bot2.map(r=>`<strong>${r.n}</strong>: ${interpretacion[r.id]}`).join(' ')}</p>
+    </div>
+    <div class="seccion-ana">
+      <h4>💡 Recomendaciones</h4>
+      <p>${bot2.map((r,i)=>`<strong>${i+1}. ${r.n}:</strong> ${recomendacion[r.id]}`).join('<br><br>')}</p>
+    </div>`;
+
+  document.getElementById('analisis-local').innerHTML=html;
+}
+
+function reiniciar(){
+  document.getElementById('sec-res').style.display='none';
+  document.getElementById('sec-enc').style.display='block';
+  document.getElementById('forma').reset();
+  resp=0;updProg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildForm();
+</script>
+</body>
+</html>
